@@ -39,15 +39,16 @@
         {
             //añade los roles
             $this->anadirRole("normales",[]);
-            $this->anadirRole("administradores",[1=>true]);
+            $this->anadirRole("profesores",[1=>true, 2=>true]);
+            $this->anadirRole("administradores",[1=>true, 2=>true, 3=>true]);
             
             //añade los usuario
             $this->anadirUsuario("Alumno","alumno","alum",
-                                      $this->getCodRole("normales"));
+                                      $this->getCodRole("normales")); //estos NO pueden ver el CRUD
             $this->anadirUsuario("Profesor","profesor","profe",
-                                      $this->getCodRole("administradores"));
+                                      $this->getCodRole("profesores")); //estos pueden ver el crud usuarios pero NO pueden modificar ni borrar
             $this->anadirUsuario("Noemí Parejo","noemi","noe",
-                                      $this->getCodRole("administradores"));
+                                      $this->getCodRole("administradores")); //estos pueden ver el crud usuarios y pueden modificar y borrar
 
         }
 

@@ -54,10 +54,10 @@ else { //si NO existe la cookie
 }
 
 //dibuja la plantilla de la vista
-inicioCabecera("RELACIÓN 8");
+inicioCabecera("RELACIÓN 9");
 cabecera($datos);
 finCabecera();
-inicioCuerpo("RELACIÓN 8", $barraUbicacion);
+inicioCuerpo("RELACIÓN 9", $barraUbicacion);
 cuerpo($contadorVisitas); //llamo a la vista
 finCuerpo();
 // **********************************************************

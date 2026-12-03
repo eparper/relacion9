@@ -68,10 +68,10 @@ if (isset($_POST["aceptar"])) {
 }
 
 //dibuja la plantilla de la vista
-inicioCabecera("RELACIÓN 8");
+inicioCabecera("RELACIÓN 9");
 cabecera();
 finCabecera();
-inicioCuerpo("RELACIÓN 8", $barraUbicacion);
+inicioCuerpo("RELACIÓN 9", $barraUbicacion);
 cuerpo($errores); //llamo a la vista
 finCuerpo();
 // **********************************************************

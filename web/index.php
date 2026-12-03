@@ -12,10 +12,10 @@ $barraUbicacion = [
 ];
 
 //dibuja la plantilla de la vista
-inicioCabecera("Relación 8");
+inicioCabecera("RELACIÓN 9");
 cabecera();
 finCabecera();
-inicioCuerpo("Relación 8", $barraUbicacion);
+inicioCuerpo("RELACIÓN 9", $barraUbicacion);
 cuerpo($acceso);  //llamo a la vista
 finCuerpo();
 // **********************************************************
