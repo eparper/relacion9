@@ -42,7 +42,12 @@ function cuerpo(Acceso $acceso)
         <?php
         if ($acceso->puedePermiso(1)) { //solo usuarios con permiso 1 pueden ver la página personalizar
         ?>
-            <a href="/aplicacion/personalizar/personalizar.php">Personalizar</a>
+            <a href="/aplicacion/personalizar/personalizar.php">Personalizar</a><br>
+            
+        <?php } 
+        if ($acceso->puedePermiso(2)) {
+        ?>
+            <a href="/aplicacion/usuarios/index.php">CRUD USUARIOS</a>
             
         <?php } ?>
         
