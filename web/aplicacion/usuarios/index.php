@@ -211,7 +211,7 @@ function cuerpo(array $filas, array $arrayOrden, Acceso $acceso)
                     <td><?php echo $user["cp"] ?></td>
                     <td><?php echo $user["fecha_nacimiento"] ?></td>
                     <td><?php echo $user["borrado"] ?></td>
-                    <td><?php echo $user["foto"] ?></td>
+                    <td><img width="100" src="/imagenes/fotos/<?php echo ($user["foto"] !== "" ? $user["foto"]: "images.png") ?>"></td>
                     <td><?php echo $user["enlace"] ?></td>
                 </tr>
                 <?php

@@ -35,6 +35,7 @@ $datos = [
     "provincia" => "", 
     "cp" => "", 
     "fechaNac" => "", 
+    "fechaNac2" => "", 
     "foto" => ""
 ];
 
@@ -45,7 +46,7 @@ if (isset($_POST["anadir"])) {
     if (isset($_POST["nick"])) {
         $nick = mb_trim($_POST["nick"]);
 
-        if (validaCadena($nick, 50, "")) {
+        if (!validaCadena($nick, 50, "")) {
             $errores["nick"][] = "El nick es incorrecto";
         }
 
@@ -55,7 +56,7 @@ if (isset($_POST["anadir"])) {
     if (isset($_POST["nombre"])) {
         $nombre = mb_trim($_POST["nombre"]);
 
-        if (validaCadena($nombre, 50, "")) {
+        if (!validaCadena($nombre, 50, "")) {
             $errores["nombre"][] = "El nombre es incorrecto";
         }
 
@@ -65,7 +66,7 @@ if (isset($_POST["anadir"])) {
     if (isset($_POST["nif"])) {
         $nif = mb_trim($_POST["nif"]);
 
-        if (validaCadena($nif, 10, "")) {
+        if (!validaCadena($nif, 10, "")) {
             $errores["nif"][] = "El nif es incorrecto";
         }
 
@@ -75,7 +76,7 @@ if (isset($_POST["anadir"])) {
     if (isset($_POST["direccion"])) {
         $direccion = mb_trim($_POST["direccion"]);
 
-        if (validaCadena($direccion, 50, "")) {
+        if (!validaCadena($direccion, 50, "")) {
             $errores["direccion"][] = "La direccion es incorrecta";
         }
 
@@ -85,7 +86,7 @@ if (isset($_POST["anadir"])) {
     if (isset($_POST["poblacion"])) {
         $poblacion = mb_trim($_POST["poblacion"]);
 
-        if (validaCadena($poblacion, 30, "")) {
+        if (!validaCadena($poblacion, 30, "")) {
             $errores["poblacion"][] = "La poblacion es incorrecta";
         }
 
@@ -95,7 +96,7 @@ if (isset($_POST["anadir"])) {
     if (isset($_POST["provincia"])) {
         $provincia = mb_trim($_POST["provincia"]);
 
-        if (validaCadena($provincia, 30, "")) {
+        if (!validaCadena($provincia, 30, "")) {
             $errores["provincia"][] = "La provincia es incorrecta";
         }
 
@@ -105,7 +106,7 @@ if (isset($_POST["anadir"])) {
     if (isset($_POST["cp"])) {
         $cp = mb_trim($_POST["cp"]);
 
-        if (validaCadena($cp, 5, "00000")) {
+        if (!validaCadena($cp, 5, "00000")) {
             $errores["cp"][] = "El Código Postal es incorrecto";
         }
 
@@ -115,31 +116,56 @@ if (isset($_POST["anadir"])) {
     if (isset($_POST["fechaNac"])) {
         $fechaNac = mb_trim($_POST["fechaNac"]);
 
-        if (validaFecha($fechaNac, "")) {
-            $errores["fechaNac"][] = "La Fecha de Nacimiento es incorrecta";
-        }
+        if ($fechaNac !== "") {
+            if (!validaFecha($fechaNac, "")) {
+                $errores["fechaNac"][] = "La Fecha de Nacimiento es incorrecta";
+            }
 
-        $datos["fechaNac"] = $fechaNac;
+            $fechaNac2 = explode("/", $fechaNac);
+            $fechaNac2 = $fechaNac2[2]."-".$fechaNac2[1]."-".$fechaNac2[0];
+
+            $datos["fechaNac"] = $fechaNac;
+            $datos["fechaNac2"] = $fechaNac2;
+        }else {
+            $datos["fechaNac"] = $fechaNac;
+            $datos["fechaNac2"] = $fechaNac;
+        }   
+        
+        
+
+
+        
     }
 
-    if (isset($_POST["foto"])) {
-        //recojo el fichero
-        if (!isset($_FILES["foto"]))
-            {
-                $datos["foto"] = "/imagenes/error_640x640.png";
-            }
+    
+    //recojo el fichero
+    if (!isset($_FILES["foto"]) || $_FILES["foto"]["error"] === UPLOAD_ERR_NO_FILE)
+        {
+            $datos["foto"] = ""; //nombre foto por defecto
+        }
+    else {
+        //compruebo que se haya subido un archivo correcto
+        if ($_FILES["foto"]["error"] !== 0) {
+            $errores["foto"][] = "La foto indicada no es correcta";
+        } 
+        else if (!preg_match("/.png$/", $_FILES['foto']['name'])) { //si el fichero no es .png
+            $errores["foto"][] = "La foto indicada no es .png";
+        }
         else {
-            //compruebo que se haya subido un archivo correcto
-            if ($_FILES["foto"]["error"] !== 0) {
-                $errores["foto"][] = "La foto indicada no es correcta";
+            $nombreSubida=RUTABASE . "/imagenes/fotos/"; 
+            $nombreSubida=$nombreSubida.$_FILES['foto']['name']; 
+                
+            if(!move_uploaded_file($_FILES['foto']['tmp_name'],$nombreSubida)) 
+            { 
+                $errores["foto"][] = "La foto no se ha podido subir";
             } 
-            if (!preg_match("/.png$/", $_FILES['foto']['name'])) { //si el fichero no es .txt
-                $errores["foto"][] = "La foto indicada no es .png";
-            }
 
-            $datos["foto"] = "AQUÍ";
+            $datos["foto"] = $_FILES['foto']['name'];
         }
+
+        
     }
+    
 
 
 
@@ -150,17 +176,27 @@ if (isset($_POST["anadir"])) {
 
 
         //generar la consulta para una tabla
-        $sentencia = "INSERT INTO usuarios (nick, nombre, nif, direccion, poblacion, provincia, cp, fecha_nacimiento, borrado, foto) 
-                        VALUES ('{$datos["nick"]}', '{$datos["nombre"]}', '{$datos["nif"]}', '{$datos["direccion"]}', '{$datos["poblacion"]}',
-                                '{$datos["provincia"]}', '{$datos["cp"]}', '{$datos["fecha_nacimiento"]}', false, '{$datos["foto"]}');
-                        ";
+        $sentencia = "INSERT INTO usuarios (nick, nombre, nif, direccion, poblacion, provincia, cp, fecha_nacimiento, borrado, foto) VALUES ('".
+        $bd->escape_string($datos["nick"]) . "', '".
+        $bd->escape_string($datos["nombre"]) . "', '".
+        $bd->escape_string($datos["nif"]). "', '".
+        $bd->escape_string($datos["direccion"]). "', '".
+        $bd->escape_string($datos["poblacion"]). "', '".
+        $bd->escape_string($datos["provincia"]). "', '".
+        $bd->escape_string($datos["cp"]). "', '".
+        $bd->escape_string($datos["fechaNac2"]). "', '".
+        "0". "', '".
+        ($datos["foto"] !== "" ? $bd->escape_string($datos["foto"]): "images.png"). "');";
 
         //Ejecuto una sentencia SQL 
         $consulta = mysqli_query($bd, $sentencia); 
 
         if (!$consulta) {
-            paginaError("Error al buscar los datos");
-            exit;
+            if (!$consulta) {
+                die("Error MySQL: " . $bd->error . "<br><br>SQL: " . htmlspecialchars($sentencia));
+            }
+            // paginaError("Error al buscar los datos");
+            // exit;
         }
 
         
@@ -234,8 +270,6 @@ function cuerpo(Acceso $acceso, array $errores, array $datos)
 
         <!-- FORMULARIO DE ENVIAR EL ARCHIVO -->
         
-        <!--MAX_FILE_SIZE debe preceder al campo de entrada de archivo-->
-        <input type="hidden" name="MAX_FILE_SIZE" value="30000" />
         <input name="foto" type="file" />
         <?php muestraErrores($errores, "foto") ?><br>
         <!-- ------------------ -->
@@ -243,6 +277,10 @@ function cuerpo(Acceso $acceso, array $errores, array $datos)
         
         <br>
         <input type="submit" name="anadir" value="Añadir">
+
+        <br><br>
+
+        <a href="./index.php">Volver a Index</a>
 
         <br>
 
