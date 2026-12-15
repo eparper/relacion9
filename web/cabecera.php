@@ -49,6 +49,8 @@ spl_autoload_register(function ($clase){
 
 include(RUTABASE."/aplicacion/plantilla/plantilla.php");
 
+include(RUTABASE."/aplicacion/config/acceso_bd.php");
+
 require_once(RUTABASE."/scripts/librerias/validacion.php");
 
 //creo todos los objetos que necesita mi aplicación
@@ -84,4 +86,3 @@ session_start();
 $acceso = new Acceso();
 //el objeto de la clase del ACL para tenerlo en todas partes
 $acl = new ACLArray();
-
