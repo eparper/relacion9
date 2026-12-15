@@ -36,7 +36,11 @@ $datos = [
     "cp" => "", 
     "fechaNac" => "", 
     "fechaNac2" => "", 
-    "foto" => ""
+    "foto" => "",
+    "contrasenia" => "",
+    "contraseniaConfirmar" => "",
+    "roleSeleccionado" => "",
+    "id" => ""
 ];
 
 $errores = [];
@@ -48,6 +52,10 @@ if (isset($_POST["anadir"])) {
 
         if (!validaCadena($nick, 50, "")) {
             $errores["nick"][] = "El nick es incorrecto";
+        }
+
+        if ($aclBD->existeUsuario($datos["nick"])) {
+            $errores["nick"][] = "El nick ya existe en la ACL";
         }
 
         $datos["nick"] = $nick;
@@ -137,6 +145,22 @@ if (isset($_POST["anadir"])) {
         
     }
 
+    if (isset($_POST["contrasenia"])) {
+        $contrasenia = mb_trim($_POST["contrasenia"]);
+
+        $datos["contrasenia"] = $contrasenia;
+    }
+
+    if (isset($_POST["contraseniaConfirmar"])) {
+        $contraseniaConfirmar = mb_trim($_POST["contraseniaConfirmar"]);
+
+        if ($datos["contrasenia"] !== $contraseniaConfirmar) {
+            $errores["contraseniaConfirmar"][] = "Las contraseñas deben coincidir";
+        }
+
+        $datos["contraseniaConfirmar"] = $contraseniaConfirmar;
+    }
+
     
     //recojo el fichero
     if (!isset($_FILES["foto"]) || $_FILES["foto"]["error"] === UPLOAD_ERR_NO_FILE)
@@ -148,22 +172,46 @@ if (isset($_POST["anadir"])) {
         if ($_FILES["foto"]["error"] !== 0) {
             $errores["foto"][] = "La foto indicada no es correcta";
         } 
-        else if (!preg_match("/.png$/", $_FILES['foto']['name'])) { //si el fichero no es .png
+        else if (!preg_match("/.(png|jpg)$/", $_FILES['foto']['name'])) { //si el fichero no es .png
             $errores["foto"][] = "La foto indicada no es .png";
         }
         else {
+
+            $cadenaRandom = "";
+
+            //nombre random
+            $letras = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+            for ($cont = 0; $cont < 20; $cont++) {
+
+                $random = mt_rand(0, mb_strlen($letras) - 1);
+                $cadenaRandom .= $letras[$random];
+            }
+
+
             $nombreSubida=RUTABASE . "/imagenes/fotos/"; 
-            $nombreSubida=$nombreSubida.$_FILES['foto']['name']; 
+            $extension = strtolower(pathinfo($_FILES["foto"]["name"], PATHINFO_EXTENSION));
+            $nombreSubida=$nombreSubida.$cadenaRandom. ".".$extension; 
+            $nombreFoto = $cadenaRandom. ".".$extension;
                 
             if(!move_uploaded_file($_FILES['foto']['tmp_name'],$nombreSubida)) 
             { 
                 $errores["foto"][] = "La foto no se ha podido subir";
             } 
 
-            $datos["foto"] = $_FILES['foto']['name'];
+
+            
+
+            $datos["foto"] = $nombreFoto;
         }
 
         
+    }
+
+    if (isset($_POST["selectRole"])) {
+        $roleSeleccionado = (int)$_POST["selectRole"];
+
+        $datos["roleSeleccionado"] = $roleSeleccionado;
     }
     
 
@@ -199,6 +247,18 @@ if (isset($_POST["anadir"])) {
             // exit;
         }
 
+        //se ha añadido a la bd
+
+        //recuperamos id creado con la base de datos
+        $datos["id"] = (int)$bd->insert_id;
+
+        $aclBD->anadirUsuario($datos["nombre"], $datos["nick"], $datos["contrasenia"], $datos["roleSeleccionado"]);
+
+        $aclBD->setUsuarioRole((int) $datos["id"], (int)$datos["roleSeleccionado"]);
+        //se va a verUsuario.php
+        header("Location: verUsuario.php?id=" . (int)$datos["id"]);
+        exit;
+
         
     }
 }
@@ -208,13 +268,13 @@ inicioCabecera("RELACIÓN 9");
 cabecera();
 finCabecera();
 inicioCuerpo("RELACIÓN 9", $barraUbicacion);
-cuerpo($acceso, $errores, $datos); //llamo a la vista
+cuerpo($acceso, $errores, $datos, $aclBD); //llamo a la vista
 finCuerpo();
 // **********************************************************
 //vista
 function cabecera() {}
 //vista
-function cuerpo(Acceso $acceso, array $errores, array $datos)
+function cuerpo(Acceso $acceso, array $errores, array $datos, ACLBD $aclBD)
 {
 ?>
     <br><br>
@@ -229,6 +289,18 @@ function cuerpo(Acceso $acceso, array $errores, array $datos)
         <label for="nombre">Nombre:</label>
         <input type="text" name="nombre" value="<?= $datos["nombre"] ?>">
         <?php muestraErrores($errores, "nombre") ?><br>
+
+        <br>
+
+        <label for="contrasenia">Contraseña:</label>
+        <input type="password" name="contrasenia" value="<?= $datos["contrasenia"] ?>">
+        <?php muestraErrores($errores, "contrasenia") ?><br>
+
+        <br>
+
+        <label for="contraseniaConfirmar">Contraseña:</label>
+        <input type="password" name="contraseniaConfirmar" value="<?= $datos["contraseniaConfirmar"] ?>">
+        <?php muestraErrores($errores, "contraseniaConfirmar") ?><br>
 
         <br>
 
@@ -273,6 +345,16 @@ function cuerpo(Acceso $acceso, array $errores, array $datos)
         <input name="foto" type="file" />
         <?php muestraErrores($errores, "foto") ?><br>
         <!-- ------------------ -->
+
+        <select name="selectRole">
+            <?php 
+            foreach ($aclBD->dameRoles() as $codRole => $role) {
+                ?>
+                    <option value="<?= $codRole ?>" <?php echo ($datos["roleSeleccionado"] == $codRole? "selected": "") ?>><?= $role ?></option>
+                <?php
+            }
+            ?>
+        </select>
             
         
         <br>

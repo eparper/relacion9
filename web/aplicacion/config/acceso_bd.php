@@ -1,6 +1,10 @@
 <?php
 include_once(dirname(__FILE__) . "/../../cabecera.php");
 
+$usuario = getenv("MYSQL_USER"); //cogemos del .env la variable de entorno MYSQL_USER
+$contrasenia = getenv("MYSQL_PASSWORD");
+$servidor = getenv("MYSQL_SERVIDOR");
+$basedatos = getenv("MYSQL_DATABASE");
 
 function conectarBD() : mysqli {
 

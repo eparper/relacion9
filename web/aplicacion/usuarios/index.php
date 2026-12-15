@@ -87,15 +87,15 @@ $filas = [];
 
 while ($fila = mysqli_fetch_assoc($consulta)) {
 
-    $fila["enlace"] = "<a href=\"ver.php?id={$fila["cod_usuario"]}\">" .
+    $fila["enlace"] = "<a href=\"verUsuario.php?id={$fila["cod_usuario"]}\">" .
                         "<img src=\"/imagenes/24x24/ver.png\" alt=\"ver\">" .
                         "</a>"; 
 
                         if ($acceso->puedePermiso(3)) {
-                            $fila["enlace"] .= "<a href=\"modificar.php?id={$fila["cod_usuario"]}\">" .
+                            $fila["enlace"] .= "<a href=\"modificarUsuario.php?id={$fila["cod_usuario"]}\">" .
                                             "<img src=\"/imagenes/24x24/modificar.png\" alt=\"modificar\">" .
                                             "</a>" . 
-                                            "<a href=\"borrar.php?id={$fila["cod_usuario"]}\">" .
+                                            "<a href=\"borrarUsuario.php?id={$fila["cod_usuario"]}\">" .
                                             "<img src=\"/imagenes/24x24/borrar.png\" alt=\"borrar\">" .
                                             "</a>";
                         }

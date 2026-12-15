@@ -1,0 +1,11 @@
+Rol de profesor:
+login: vicente
+contraseña: vic
+
+Rol de normal:
+login: lucas
+contraseña: lucas
+
+Rol de administrador:
+login: admin
+contraseña: ad

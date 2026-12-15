@@ -85,4 +85,16 @@ session_start();
 //el objeto de la clase Acceso, se crea aquí para tenerlo en todas partes
 $acceso = new Acceso();
 //el objeto de la clase del ACL para tenerlo en todas partes
-$acl = new ACLArray();
+$aclBD = new ACLBD($servidor, $usuario, $contrasenia, $basedatos);
+
+$aclBD->anadirRole("normales",[]);
+$aclBD->anadirRole("profesores",[1=>true, 2=>true]);
+$aclBD->anadirRole("administradores",[1=>true, 2=>true, 3=>true]);
+
+//añade los usuario
+$aclBD->anadirUsuario("Alumno","alumno","alum",
+                            $aclBD->getCodRole("normales")); //estos NO pueden ver el CRUD
+$aclBD->anadirUsuario("Profesor","profesor","profe",
+                            $aclBD->getCodRole("profesores")); //estos pueden ver el crud usuarios pero NO pueden modificar ni borrar
+$aclBD->anadirUsuario("Noemí Parejo","noemi","noe",
+                            $aclBD->getCodRole("administradores"));

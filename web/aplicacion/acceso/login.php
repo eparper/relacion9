@@ -28,16 +28,16 @@ if (isset($_POST["aceptar"])) {
         $contrasenia = $_POST["contrasenia"];
 
         //si el usuario y contraseña que se han escrito no se encuentran en la ACL, se muestra un error y no se registra el usuario o no se inicia sesión
-        if (!$acl->esValido($usuario, $contrasenia)) {
+        if (!$aclBD->esValido($usuario, $contrasenia)) {
             $errores["Login"][] = "Usuario o contraseña no válidos.";
         }
         //si el usuario y contraseña son válidos y el usuario existe, se inicia sesión
-        else if ($acl->existeUsuario($usuario)) { //si existe el usuario en la acl, se registra en la aplicación (o sea, que inicia sesión)
-            $codigoUsu = $acl->getCodUsuario($usuario); //guardamos código del usuario
+        else if ($aclBD->existeUsuario($usuario)) { //si existe el usuario en la acl, se registra en la aplicación (o sea, que inicia sesión)
+            $codigoUsu = $aclBD->getCodUsuario($usuario); //guardamos código del usuario
         
-            $nombreUsu = $acl->getNombre($codigoUsu); //nombre del usuario
+            $nombreUsu = $aclBD->getNombre($codigoUsu); //nombre del usuario
 
-            $permisosUsu = $acl->getPermisos($codigoUsu); //array permisos del usuario
+            $permisosUsu = $aclBD->getPermisos($codigoUsu); //array permisos del usuario
 
             //si no se puede registrar el usuario, mandamos un error y se termina la ejecución sin registrarse
             if (!$acceso->registrarUsuario($usuario, $nombreUsu, $permisosUsu)) {
